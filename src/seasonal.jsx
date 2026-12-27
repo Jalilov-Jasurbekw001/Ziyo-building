@@ -1,8 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import {Snowflake, Sparkles, ArrowUpRight, Pause, Play} from 'lucide-react';
 
-// A light, bounded canvas: no DOM element for every flake. It pauses while offscreen,
-// while the tab is hidden, and whenever the user requests reduced motion.
+// Canvas snow remains visible on the hero. Reduced-motion users see static flakes.
 export function SnowCanvas({enabled = true}) {
   const ref = useRef(null);
   useEffect(() => {
@@ -11,52 +10,71 @@ export function SnowCanvas({enabled = true}) {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    let width = 0, height = 0, particles = [], frame = 0, last = 0, visible = true;
-    let ratio = 1;
-    const create = (initial = false) => ({
-      x: Math.random() * width,
-      y: initial ? Math.random() * height : -10,
-      r: .65 + Math.random() * 1.9,
-      speed: 13 + Math.random() * 28,
-      drift: -9 + Math.random() * 18,
-      phase: Math.random() * Math.PI * 2,
-      alpha: .22 + Math.random() * .5,
-      gold: Math.random() < .12,
-    });
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      width = rect.width; height = rect.height;
-      ratio = Math.min(devicePixelRatio || 1, 1.5);
-      canvas.width = Math.max(1, Math.floor(width * ratio));
-      canvas.height = Math.max(1, Math.floor(height * ratio));
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const amount = Math.max(25, Math.min(width < 650 ? 46 : 100, Math.round(width * height / 11500)));
-      particles = Array.from({length:amount}, () => create(true));
-    }
-    function draw(time) {
-      frame = requestAnimationFrame(draw);
-      if (time - last < 32) return; // ~30 fps is sufficient for ambient falling snow.
-      const dt = Math.min((time - (last || time)) / 1000, .06); last = time;
-      ctx.clearRect(0, 0, width, height);
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.y += p.speed * dt; p.x += (p.drift + Math.sin(time * .0007 + p.phase) * 10) * dt;
-        if(p.y > height + 8 || p.x < -15 || p.x > width + 15) particles[i] = create();
+    let width=0,height=0,particles=[],frame=0,last=0,visible=true,disposed=false;
+    const create=(initial=false)=>{
+      const crystal=Math.random()<.18;
+      return {x:Math.random()*width,y:initial?Math.random()*height:-12,
+        r:crystal?3.2+Math.random()*2.4:1.15+Math.random()*2.1,
+        speed:18+Math.random()*35,drift:-12+Math.random()*24,
+        phase:Math.random()*Math.PI*2,alpha:.58+Math.random()*.36,
+        crystal,gold:Math.random()<.08};
+    };
+    function paint(){
+      ctx.clearRect(0,0,width,height);
+      for(const p of particles){
+        ctx.fillStyle=ctx.strokeStyle=p.gold?`rgba(246,216,154,${p.alpha})`:`rgba(255,255,255,${p.alpha})`;
         ctx.beginPath();
-        ctx.fillStyle = p.gold ? `rgba(244,208,145,${p.alpha})` : `rgba(255,255,255,${p.alpha})`;
-        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+        if(p.crystal){
+          ctx.lineWidth=1.15;ctx.lineCap='round';
+          for(let i=0;i<3;i++){
+            const angle=p.phase+i*Math.PI/3,dx=Math.cos(angle)*p.r,dy=Math.sin(angle)*p.r;
+            ctx.moveTo(p.x-dx,p.y-dy);ctx.lineTo(p.x+dx,p.y+dy);
+          }
+          ctx.stroke();
+        }else{
+          ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+        }
       }
     }
-    function sync() {
-      const playing = visible && document.visibilityState !== 'hidden' && !motion.matches;
-      if (playing && !frame) {last=0;frame=requestAnimationFrame(draw);}
-      else if (!playing && frame) {cancelAnimationFrame(frame);frame=0;ctx.clearRect(0,0,width,height);}
+    function resize(){
+      if(disposed)return;
+      const rect=canvas.getBoundingClientRect();
+      if(rect.width<1||rect.height<1)return;
+      width=rect.width;height=rect.height;
+      const ratio=Math.min(devicePixelRatio||1,1.75);
+      canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      const count=Math.max(width<650?40:78,Math.min(width<650?70:140,Math.round(width*height/8500)));
+      particles=Array.from({length:count},()=>create(true));
+      paint(); // Display flakes immediately, even if the next animation frame is delayed.
     }
-    const ro = new ResizeObserver(resize); ro.observe(canvas);
-    const io = new IntersectionObserver(([entry]) => {visible=entry.isIntersecting;sync();});io.observe(canvas);
+    function stop(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;}
+    function playing(){return !disposed&&visible&&document.visibilityState!=='hidden'&&!motion.matches;}
+    function draw(time){
+      frame=0;
+      if(!playing())return;
+      if(!last||time-last>=32){
+        const dt=Math.min((time-(last||time))/1000,.08);last=time;
+        for(let i=0;i<particles.length;i++){
+          const p=particles[i];
+          p.y+=p.speed*dt;p.x+=(p.drift+Math.sin(time*.0008+p.phase)*12)*dt;
+          if(p.y>height+12||p.x<-16||p.x>width+16)particles[i]=create();
+        }
+        paint();
+      }
+      frame=requestAnimationFrame(draw);
+    }
+    function sync(){
+      if(playing()){if(!frame){last=0;frame=requestAnimationFrame(draw);}}
+      else{stop();if(motion.matches&&width&&height)paint();}
+    }
+    const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;ro?.observe(canvas);
+    const io=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}):null;io?.observe(canvas);
     resize();sync();
-    document.addEventListener('visibilitychange',sync);motion.addEventListener('change',sync);
-    return () => {cancelAnimationFrame(frame);ctx.clearRect(0,0,width,height);ro.disconnect();io.disconnect();document.removeEventListener('visibilitychange',sync);motion.removeEventListener('change',sync);};
+    window.addEventListener('resize',resize,{passive:true});
+    document.addEventListener('visibilitychange',sync);
+    motion.addEventListener('change',sync);
+    return()=>{disposed=true;stop();ctx.clearRect(0,0,width,height);ro?.disconnect();io?.disconnect();window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',sync);motion.removeEventListener('change',sync);};
   },[enabled]);
   return <canvas ref={ref} className="season-snow" aria-hidden="true"/>;
 }
@@ -67,7 +85,7 @@ export function OrnamentCluster() {
 
 export function SeasonalBar({season, lang, effects, setEffects, reduced}) {
   const russian = lang === 'ru';
-  return <div className="season-bar"><div className="wrap season-bar-inner"><div className="season-bar-message"><Snowflake size={16} aria-hidden="true"/><span>{season.greeting || (russian ? `С наступающим ${season.year} годом!` : `Yangi ${season.year}-yil muborak bo‘lsin!`)}</span></div><button className="season-effect-button" type="button" aria-pressed={effects && !reduced} disabled={reduced} onClick={()=>setEffects(!effects)} aria-label={russian?'Анимация снега':'Bayram animatsiyasi'}>{effects&&!reduced?<Pause size={13}/>:<Play size={13}/>}<span>{reduced ? (russian?'Без анимации':'Animatsiya o‘chiq') : effects ? (russian?'Снег включён':'Qor yoqilgan') : (russian?'Снег выключен':'Qor o‘chiq')}</span></button></div></div>;
+  return <div className="season-bar"><div className="wrap season-bar-inner"><div className="season-bar-message"><Snowflake size={16} aria-hidden="true"/><span>{season.greeting || (russian ? `С наступающим ${season.year} годом!` : `Yangi ${season.year}-yil muborak bo‘lsin!`)}</span></div><button className="season-effect-button" type="button" aria-pressed={effects} onClick={()=>setEffects(!effects)} aria-label={russian?'Анимация снега':'Bayram animatsiyasi'}>{effects?<Pause size={13}/>:<Play size={13}/>}<span>{effects ? (reduced?(russian?'Снег без движения':'Qor (statik)'):(russian?'Снег включён':'Qor yoqilgan')) : (russian?'Снег выключен':'Qor o‘chiq')}</span></button></div></div>;
 }
 
 export function SeasonalGreeting({season,lang,t=v=>v}) {

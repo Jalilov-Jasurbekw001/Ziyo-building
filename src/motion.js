@@ -28,12 +28,14 @@ export function scrollToTop(immediate=false) {
 }
 
 /** Route-scoped motion. GSAP owns only animations within the current public page. */
-export function useMotion(key, enabled=true, reduced=false) {
+export function useMotion(key, enabled=true, reduced=false, contentRevision=null) {
   useLayoutEffect(()=>{
-    if (!enabled) return;
-    const progress=document.querySelector('.scroll-progress');
-    const header=document.querySelector('.header');
-    const backTop=document.querySelector('.back-top');
+    // The cloud app may render a loading/error screen until the CMS snapshot arrives.
+    const root=document.querySelector('.public-site');
+    if (!enabled || !root) return;
+    const progress=root.querySelector('.scroll-progress');
+    const header=root.querySelector('.header');
+    const backTop=root.querySelector('.back-top');
     let frame=0;
     function paintScroll(){
       frame=0;
@@ -48,11 +50,11 @@ export function useMotion(key, enabled=true, reduced=false) {
     if(reduced || matchMedia(reducedQuery).matches) return()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll);};
 
     const lenis=new Lenis({duration:1.08,smoothWheel:true,anchors:false,autoRaf:false});
-    activeLenis=lenis;lenis.on('scroll',ScrollTrigger.update);
+    activeLenis=lenis;lenis.on('scroll',()=>{ScrollTrigger.update();onScroll();});
     const tick=t=>lenis.raf(t*1000);gsap.ticker.add(tick);
     const countElements=[];
     const ctx=gsap.context(()=>{
-      const hero=document.querySelector('.hero');
+      const hero=root.querySelector('.hero');
       if(hero){
         const timeline=gsap.timeline({defaults:{ease:'power3.out'}});
         if(hero.querySelector('[data-hero-image]'))timeline.fromTo(hero.querySelectorAll('[data-hero-image]'),{scale:1.045},{scale:1,duration:1.05,clearProps:'transform'},0);
@@ -64,30 +66,31 @@ export function useMotion(key, enabled=true, reduced=false) {
           if(layer)gsap.to(layer,{yPercent:7,ease:'none',scrollTrigger:{trigger:hero,start:'top top',end:'bottom top',scrub:1}});
         }
       } else {
-        const first=document.querySelector('main > section .section-heading,main > section > .section-heading');
+        const first=root.querySelector('main > section .section-heading,main > section > .section-heading');
         if(first)gsap.fromTo(first,{opacity:.35,y:12},{opacity:1,y:0,duration:.48,ease:'power2.out',clearProps:'opacity,transform'});
       }
-      for(const el of document.querySelectorAll('[data-reveal]')){
+      for(const el of root.querySelectorAll('[data-reveal]')){
         if(el.getBoundingClientRect().top<innerHeight*.91)continue;
         const soft=el.dataset.reveal==='soft';
         gsap.fromTo(el,{opacity:0,y:soft?18:30},{opacity:1,y:0,duration:soft?.7:.78,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 93%',once:true},clearProps:'opacity,transform'});
         const photo=el.querySelector('.project-image img, .promo-image img, .feature-image img');
         if(photo)gsap.fromTo(photo,{scale:1.07},{scale:1,duration:1.1,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 93%',once:true},clearProps:'transform'});
       }
-      for(const el of document.querySelectorAll('[data-count-up]')){
+      for(const el of root.querySelectorAll('[data-count-up]')){
         const target=Number(el.dataset.countUp);
         if(!Number.isFinite(target)||target<=0)continue;
         countElements.push(el);
         const state={value:0};
         gsap.to(state,{value:target,duration:1.2,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 93%',once:true},onUpdate:()=>{el.textContent=String(Math.round(state.value));},onComplete:()=>{el.textContent=String(target);}});
       }
-    });
+    },root);
     // Refresh after images or web fonts arrive, without a separate loop per asset.
     let refreshFrame=0;
-    const refresh=()=>{if(refreshFrame)return;refreshFrame=requestAnimationFrame(()=>{refreshFrame=0;ScrollTrigger.refresh();onScroll();});};
+    const refresh=()=>{if(refreshFrame)return;refreshFrame=requestAnimationFrame(()=>{refreshFrame=0;lenis.resize();ScrollTrigger.refresh();onScroll();});};
     document.addEventListener('load',refresh,true);
     document.fonts?.ready.then(()=>{if(activeLenis===lenis)refresh()});
     window.addEventListener('resize',refresh,{passive:true});
+    refresh();
     const pointer=matchMedia('(pointer:fine) and (hover:hover)').matches;
     const follow=e=>{const card=e.target.closest?.('[data-spotlight]');if(!card)return;const rect=card.getBoundingClientRect();card.style.setProperty('--spot-x',`${e.clientX-rect.left}px`);card.style.setProperty('--spot-y',`${e.clientY-rect.top}px`);};
     if(pointer)document.addEventListener('pointermove',follow,{passive:true});
@@ -97,5 +100,5 @@ export function useMotion(key, enabled=true, reduced=false) {
       cancelAnimationFrame(frame);cancelAnimationFrame(refreshFrame);
       document.removeEventListener('load',refresh,true);window.removeEventListener('resize',refresh);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll);document.removeEventListener('pointermove',follow);
     };
-  },[key,enabled,reduced]);
+  },[key,enabled,reduced,contentRevision]);
 }
