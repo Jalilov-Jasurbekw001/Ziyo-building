@@ -82,7 +82,7 @@ html[data-site-theme="dark"] {color-scheme:dark;background:#0c1915}
 .public-site[data-theme="dark"] .zi-header .header-cta:hover {background:linear-gradient(115deg,#f1dcb3,#e7c78b)}
 .public-site[data-theme="dark"] .zi-header .header-cta svg {color:#254638}
 .public-site[data-theme="dark"] .zi-header .scroll-progress {background:linear-gradient(90deg,#a67b3b,#f1d59f,#bc985e)}
-@media(max-width:1440px) {
+@media(max-width:900px) {
   .public-site[data-theme="dark"] .zi-header .nav.open {background:#142720;border-color:#385345;box-shadow:0 20px 46px #0008}
   .public-site[data-theme="dark"] .zi-header .nav.open>a {background:#1c3027;color:#e0e8df}
   .public-site[data-theme="dark"] .zi-header .nav.open>a.nav-active {color:#f0d49f;background:#2b4030;border-color:#5e6447}
@@ -187,13 +187,48 @@ html[data-site-theme="dark"] {color-scheme:dark;background:#0c1915}
 .public-site .zi-header .header-phone svg,
 .public-site .zi-header .header-phone-mobile svg {flex:none;stroke-width:1.9}
 .public-site .zi-header .header-phone-rail {display:none}
-@media(min-width:1441px) {
-  .public-site .zi-header.has-phone .header-inner {width:min(calc(100% - 48px),1560px);gap:14px}
-  .public-site .zi-header.has-phone .nav>a {padding-inline:10px}
-  .public-site .project-subnav {top:82px}
+/* Keep the full site map visible on laptop and desktop widths. */
+@media(min-width:1240px) {
+  .public-site .zi-header .header-inner {
+    width:min(calc(100% - 36px),1680px);gap:clamp(10px,1vw,20px);
+    grid-template-columns:auto minmax(0,1fr) auto;
+  }
+  .public-site .zi-header .nav {
+    justify-self:stretch;justify-content:space-evenly;
+    gap:0;padding:4px;
+  }
+  .public-site .zi-header .nav>a {
+    padding:11px clamp(7px,.65vw,12px);font-size:clamp(.78rem,1vw,.9rem);
+    text-align:center;
+  }
+  .public-site .zi-header .header-actions {gap:7px}
+  .public-site .zi-header .header-primary-cta {padding-inline:12px;gap:7px}
+  .public-site .project-subnav {top:83px}
 }
-@media(min-width:651px) and (max-width:1440px) {
-  .public-site .project-subnav {top:72px}
+/* Laptop/tablet rail: brand and tools above, every destination below.
+   No horizontal scroller or hidden dropdown is used on these screens. */
+@media(min-width:901px) and (max-width:1239px) {
+  .public-site .zi-header .header-inner {
+    width:calc(100% - 48px);height:116px;display:grid;
+    grid-template-columns:1fr auto;grid-template-rows:64px 44px;
+    grid-template-areas:"brand actions" "navigation navigation";
+    gap:0 18px;padding-bottom:8px;
+  }
+  .public-site .zi-header .logo {grid-area:brand;justify-self:start}
+  .public-site .zi-header .header-actions {grid-area:actions;justify-self:end}
+  .public-site .zi-header .nav {
+    grid-area:navigation;justify-self:stretch;align-self:stretch;
+    justify-content:space-between;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:3px;padding:3px;min-width:0;
+  }
+  .public-site .zi-header .nav>a {
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:.86rem;padding:8px 10px;
+  }
+  .public-site .project-subnav {top:117px}
+}
+@media(min-width:651px) and (max-width:900px) {
+  .public-site .project-subnav {top:73px}
 }
 @media(max-width:850px) {
   .public-site .zi-header .header-phone {display:none}
@@ -208,9 +243,9 @@ html[data-site-theme="dark"] {color-scheme:dark;background:#0c1915}
   }
   .public-site[data-theme="dark"] .zi-header .header-phone-rail {background:#182e25;border-color:#355043}
   .public-site[data-theme="dark"] .zi-header .header-phone-mobile {color:#e8d4ac}
-  .public-site:has(.zi-header.has-phone) .project-subnav {top:108px}
+  .public-site:has(.zi-header.has-phone) .project-subnav {top:110px}
   .public-site .zi-header.has-phone .nav.open {max-height:calc(100dvh - 145px)}
 }
 @media(max-width:650px) {
-  .public-site:has(.zi-header.has-phone) .project-subnav {top:101px}
+  .public-site:has(.zi-header.has-phone) .project-subnav {top:103px}
 }
