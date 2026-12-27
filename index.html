@@ -1,1 +1,83 @@
-<!doctype html><html lang="uz"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#063f35"><meta name="description" content="Ziyo Building — Baxt va Bog‘ishamol turar joy loyihalari"><title>Ziyo Building — Yangi hayotingiz o‘z uyingizdan boshlanadi</title><link rel="icon" href="/images/logo.png"></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#063f35">
+  <meta name="description" content="Ziyo Building — Baxt va Bog‘ishamol turar joy loyihalari">
+  <title>Ziyo Building — Yangi hayotingiz o‘z uyingizdan boshlanadi</title>
+  <link rel="icon" href="/images/logo.png">
+  <link rel="preload" as="image" href="/images/logo.png">
+  <script>
+    try {
+      if (/^#\/admin(?:\/|\?|$)/.test(location.hash)) document.documentElement.classList.add('ziyo-skip-boot');
+      if (localStorage.getItem('ziyo-motion-preference') === 'full') document.documentElement.classList.add('ziyo-boot-motion');
+    } catch {}
+  </script>
+  <style>
+    #ziyo-boot {position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 46%,#225e49 0%,#103b30 31%,#09251e 63%,#071c17 100%);color:#f9f4e9;font-family:Arial,sans-serif;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease;}
+    .ziyo-skip-boot #ziyo-boot {display:none}
+    #ziyo-boot[data-state="leaving"] {opacity:0;visibility:hidden;pointer-events:none}
+    .boot-grid {position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#e4c58c0b 1px,transparent 1px),linear-gradient(#e4c58c0b 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse,#000 0%,transparent 72%)}
+    .boot-content {position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:min(85vw,390px);gap:0}
+    .boot-emblem {position:relative;width:174px;height:174px;display:grid;place-items:center;margin-bottom:30px}
+    .boot-ring,.boot-orbit {position:absolute;inset:0;border-radius:50%;border:1px solid #e4c58c55}
+    .boot-ring {inset:10px;border-color:#e4c58c22}
+    .boot-orbit {border-color:transparent;border-top-color:#f1d399;border-right-color:#e4c58c88;animation:boot-turn 2.8s linear infinite}
+    .boot-orbit:after {content:"";position:absolute;top:25px;right:25px;width:6px;height:6px;background:#f9dfae;border-radius:50%;box-shadow:0 0 16px 4px #e4c58c88}
+    .boot-mark {position:relative;display:grid;place-items:center;width:112px;height:112px;border-radius:25px;border:1px solid #e4c58c73;background:linear-gradient(145deg,#2b7254,#0b3c2e);box-shadow:0 20px 50px #0005,inset 0 1px 0 #f4d99d33;animation:boot-mark-in .75s cubic-bezier(.2,.7,.2,1) both}
+    .boot-mark img {width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 3px 10px #0003)}
+    .boot-wordmark {font-weight:700;font-size:clamp(20px,5vw,28px);letter-spacing:.24em;margin-left:.24em;animation:boot-text-in .65s .12s both}
+    .boot-progress {position:relative;width:126px;height:2px;background:#e4c58c35;border-radius:5px;overflow:hidden;margin:24px 0 13px}
+    .boot-progress:after {content:"";position:absolute;inset:0;width:48%;background:linear-gradient(90deg,transparent,#ffe4b3,transparent);animation:boot-progress 1.65s ease-in-out infinite}
+    .boot-status {font-size:12px;letter-spacing:.045em;color:#e7dcc8;margin:0}
+    .boot-retry {margin:14px 0 0;padding:9px 16px;background:#184e3d;color:#fff;border:1px solid #e4c58c88;border-radius:8px;font:inherit;cursor:pointer}
+    .boot-retry[hidden] {display:none}
+    @keyframes boot-turn {to{transform:rotate(360deg)}}
+    @keyframes boot-mark-in {from{opacity:0;transform:scale(.78) translateY(8px)}to{opacity:1;transform:none}}
+    @keyframes boot-text-in {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    @keyframes boot-progress {from{transform:translateX(-110%)}to{transform:translateX(310%)}}
+    @media(max-height:440px) {.boot-emblem{width:130px;height:130px;margin-bottom:15px}.boot-mark{width:85px;height:85px}.boot-mark img{width:60px;height:60px}.boot-progress{margin:15px 0 9px}}
+    @media(prefers-reduced-motion:reduce) {
+      html:not(.ziyo-boot-motion) #ziyo-boot,html:not(.ziyo-boot-motion) #ziyo-boot * {animation:none!important;transition:none!important}
+      html:not(.ziyo-boot-motion) #ziyo-boot .boot-progress:after {animation:none}
+    }
+  </style>
+</head>
+<body>
+  <div id="ziyo-boot">
+    <div class="boot-grid" aria-hidden="true"></div>
+    <div class="boot-content">
+      <div class="boot-emblem" aria-hidden="true">
+        <span class="boot-ring"></span><span class="boot-orbit"></span>
+        <div class="boot-mark"><img src="/images/logo.png" alt="" width="78" height="78" fetchpriority="high"></div>
+      </div>
+      <div class="boot-wordmark">ZIYO BUILDING</div>
+      <div class="boot-progress" aria-hidden="true"></div>
+      <p class="boot-status" role="status">Sayt yuklanmoqda…</p>
+      <button type="button" class="boot-retry" hidden>Qayta urinish</button>
+    </div>
+  </div>
+  <div id="root"></div>
+  <script>
+    (() => {
+      const boot = document.getElementById('ziyo-boot');
+      if (document.documentElement.classList.contains('ziyo-skip-boot')) { boot.remove(); return; }
+      const status = boot.querySelector('.boot-status'), retry = boot.querySelector('.boot-retry');
+      let ru = false;
+      try { ru = localStorage.getItem('ziyo-lang') === 'ru'; } catch {}
+      if (ru) { status.textContent = 'Загрузка сайта…'; retry.textContent = 'Повторить'; }
+      function offerRetry() {
+        if (!boot.isConnected || boot.dataset.state === 'leaving') return;
+        status.textContent = ru ? 'Загрузка занимает больше времени.' : 'Yuklanish odatdagidan uzoq davom etmoqda.';
+        retry.hidden = false;
+      }
+      retry.addEventListener('click', () => location.reload());
+      window.addEventListener('error', event => { if (event.target?.tagName === 'SCRIPT') offerRetry(); }, true);
+      setTimeout(offerRetry, 18000);
+    })();
+  </script>
+  <noscript><style>#ziyo-boot .boot-orbit,#ziyo-boot .boot-progress,#ziyo-boot .boot-status{display:none}</style><p style="position:fixed;z-index:2147483647;left:0;right:0;bottom:15%;text-align:center;color:white;font:16px Arial">Saytni ochish uchun JavaScript’ni yoqing.</p></noscript>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
