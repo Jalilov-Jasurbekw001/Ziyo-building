@@ -98,16 +98,16 @@ export function SnowCanvas({reduced = false}) {
 export function OrnamentCluster({hero=false}) {
   const ref=useRef(null);
   useEffect(()=>{
-    if(!hero||!ref.current)return;
+    if(!ref.current)return;
     const node=ref.current;
     let visible=true;
     const sync=()=>{node.dataset.paused=String(!visible||document.visibilityState==='hidden')};
     const observer=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}):null;
-    observer?.observe(node.closest('.cinematic-hero')||node);
+    observer?.observe(node.closest('.cinematic-hero,.seasonal-greeting')||node);
     document.addEventListener('visibilitychange',sync);sync();
     return()=>{observer?.disconnect();document.removeEventListener('visibilitychange',sync)};
   },[hero]);
-  if(hero)return <div ref={ref} className="festive-ornaments hero-ornaments" aria-hidden="true">
+  return <div ref={ref} className={"festive-ornaments luminous-ornaments "+(hero?"hero-ornaments":"greeting-ornaments")} aria-hidden="true">
     <span className="ornament-light-string">{Array.from({length:7},(_,i)=><span key={i} className="ornament-light"/>)}</span>
     {['one','two','three'].map(name=><i key={name} className={'ornament ornament-'+name}>
       <span className="ornament-halo"/>
@@ -119,7 +119,7 @@ export function OrnamentCluster({hero=false}) {
     </i>)}
     {Array.from({length:5},(_,i)=><span key={i} className={'ornament-star ornament-star-'+(i+1)}/>)}
   </div>;
-  return <div className="festive-ornaments" aria-hidden="true"><i className="ornament ornament-one"/><i className="ornament ornament-two"/><i className="ornament ornament-three"/><i className="gold-glint glint-one"/><i className="gold-glint glint-two"/><i className="gold-glint glint-three"/></div>;
+
 }
 
 export function SeasonalBar({season,lang,effects,setEffects,reduced,systemReduced,motionOverride,setMotionOverride}) {
