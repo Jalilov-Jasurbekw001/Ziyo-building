@@ -1,4 +1,14 @@
 export const COPY_LABELS=[
+  "Savdo bo‘limi",
+  "Menyuni ochish",
+  "Menyuni yopish",
+  "Telefon orqali bog‘lanish",
+  "Ismingizni kamida 2 ta harf bilan kiriting.",
+  "Telefon raqamingizni 9 ta raqam bilan kiriting.",
+  "Loyihani tanlang.",
+  "Rozilikni belgilash kerak.",
+  "Ariza yuborilmadi. Qayta urinib ko‘ring.",
+
   "Aksiya shartlari",
   "Aksiyalar",
   "Aniqlanadi",

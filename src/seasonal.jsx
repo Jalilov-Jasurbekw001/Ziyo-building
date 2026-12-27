@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Snowflake, Sparkles, ArrowUpRight, Pause, Play, Waves} from 'lucide-react';
 
-// A single viewport layer survives route changes and never intercepts input.
+// Hero-only snowfall; stop rendering when the hero leaves the viewport.
 export function SnowCanvas({reduced = false}) {
   const ref=useRef(null);
   const [fallback,setFallback]=useState(false);
@@ -10,7 +10,7 @@ export function SnowCanvas({reduced = false}) {
     if(!canvas)return;
     const ctx=canvas.getContext('2d');
     if(!ctx){setFallback(true);return;}
-    let width=0,height=0,particles=[],frame=0,last=0,disposed=false,contextLost=false;
+    let width=0,height=0,particles=[],frame=0,last=0,disposed=false,contextLost=false,visible=true;
     // Keep snow at 30 FPS so scroll and interactions retain the main 60 FPS budget.
     const frameInterval=1000/30;
     const create=(initial=false)=>{
@@ -62,7 +62,7 @@ export function SnowCanvas({reduced = false}) {
       paint();
     }
     function stop(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;}
-    function playing(){return !disposed&&!contextLost&&!reduced&&document.visibilityState!=='hidden';}
+    function playing(){return !disposed&&!contextLost&&visible&&!reduced&&document.visibilityState!=='hidden';}
     function draw(time){
       frame=0;
       if(!playing())return;
@@ -83,11 +83,12 @@ export function SnowCanvas({reduced = false}) {
     function lost(e){e.preventDefault();contextLost=true;stop();setFallback(true);}
     function restored(){contextLost=false;resize();setFallback(false);sync();}
     const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;ro?.observe(canvas);
+    const io=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}):null;io?.observe(canvas);
     resize();sync();
     window.addEventListener('resize',resize,{passive:true});
     document.addEventListener('visibilitychange',sync);
     canvas.addEventListener('contextlost',lost);canvas.addEventListener('contextrestored',restored);
-    return()=>{disposed=true;stop();ro?.disconnect();window.removeEventListener('resize',resize);
+    return()=>{disposed=true;stop();ro?.disconnect();io?.disconnect();window.removeEventListener('resize',resize);
       document.removeEventListener('visibilitychange',sync);canvas.removeEventListener('contextlost',lost);
       canvas.removeEventListener('contextrestored',restored);};
   },[reduced]);
