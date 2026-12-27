@@ -30,7 +30,7 @@ function Header(){
   const close=()=>setOpen(false);
   const key=e=>{if(e.key==='Escape'&&open){close();menuButton.current?.focus()}};
   const outside=e=>{if(open&&!headerRef.current?.contains(e.target))close()};
-  const media=matchMedia('(min-width:1241px)');
+  const media=matchMedia('(min-width:1441px)');
   window.addEventListener('hashchange',close);window.addEventListener('keydown',key);
   document.addEventListener('pointerdown',outside);media.addEventListener('change',close);
   return()=>{window.removeEventListener('hashchange',close);window.removeEventListener('keydown',key);document.removeEventListener('pointerdown',outside);media.removeEventListener('change',close)};
@@ -39,22 +39,24 @@ function Header(){
  const isActive=url=>route===url||route.startsWith(url+'/')||(url==='loyihalar'&&route.startsWith('loyiha/'))||(url==='xonadonlar'&&route.startsWith('xonadon/'));
  const consult=e=>{setOpen(false);if(document.getElementById('ariza')){e.preventDefault();scrollToId('ariza')}};
  const themeLabel=t(theme==='dark'?'Yorug‘ rejimni yoqish':'Qorong‘i rejimni yoqish');
+ const phone=String(site.settings.phone||'').trim(),digits=phone.replace(/[^0-9]/g,''),phoneHref=digits.length>=7&&digits.length<=15?'tel:'+(phone.startsWith('+')?'+':'')+digits:'';
+ const phoneLink=cls=>phoneHref&&<a className={cls} href={phoneHref} aria-label={t('Telefon orqali bog‘lanish')+' '+phone}><Phone size={17} aria-hidden="true"/><span>{phone}</span></a>;
  const contactLink=cls=><a className={'btn header-cta '+cls} href={site.sections?.contact===false?'#/konsultatsiya':'#/section/ariza'} onClick={consult} aria-label={t('Konsultatsiya olish')}><span>{t('Konsultatsiya olish')}</span><ArrowUpRight size={17} aria-hidden="true"/></a>;
- return <header className="header zi-header" ref={headerRef}>
+ return <header className={"header zi-header"+(phoneHref?" has-phone":"")} ref={headerRef}>
   <div className="wrap header-inner">
    <Logo/>
    <nav id={menuId} className={open?'nav open':'nav'} aria-label={t('Asosiy menyu')}>
     {nav.map(([label,url])=><a key={url} className={isActive(url)?'nav-active':undefined} aria-current={isActive(url)?'page':undefined} href={'#/'+url} onClick={()=>setOpen(false)}><span>{t(label)}</span><ChevronRight className="nav-mobile-arrow" size={17} aria-hidden="true"/></a>)}
-    <div className="nav-mobile-contact">{contactLink('nav-mobile-cta')}{site.settings.phone&&<a className="nav-mobile-phone" href={'tel:'+site.settings.phone}><Phone size={16}/>{site.settings.phone}</a>}</div>
+    <div className="nav-mobile-contact">{contactLink('nav-mobile-cta')}{phoneLink('nav-mobile-phone')}</div>
    </nav>
    <div className="header-actions">
-    {site.settings.phone&&<a className="header-phone" href={'tel:'+site.settings.phone} title={site.settings.phone} aria-label={t('Telefon orqali bog‘lanish')+' '+site.settings.phone}><Phone size={17}/></a>}
+    {phoneLink('header-phone')}
     <div className="language" aria-label={t('Til')}><button type="button" aria-pressed={lang==='uz'} className={lang==='uz'?'active':''} onClick={()=>setLang('uz')}>UZ</button><button type="button" aria-pressed={lang==='ru'} className={lang==='ru'?'active':''} onClick={()=>setLang('ru')}>RU</button></div>
     <button type="button" className="theme-toggle" aria-label={themeLabel} title={themeLabel} aria-pressed={theme==='dark'} onClick={toggleTheme}>{theme==='dark'?<Sun size={19} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button>
     {contactLink('header-primary-cta')}
     <button ref={menuButton} type="button" className="icon-btn mobile-menu" aria-label={t(open?'Menyuni yopish':'Menyuni ochish')} aria-expanded={open} aria-controls={menuId} onClick={()=>setOpen(v=>!v)}>{open?<X size={22}/>:<Menu size={22}/>}</button>
    </div>
-  </div><div className="scroll-progress" aria-hidden="true"/>
+  </div>{phoneHref&&<div className="header-phone-rail">{phoneLink('header-phone-mobile')}</div>}<div className="scroll-progress" aria-hidden="true"/>
  </header>
 }
 
@@ -190,6 +192,15 @@ function App(){
   return()=>{delete root.dataset.siteTheme;meta?.setAttribute('content','#063f35')}
  },[theme,admin]);
  const publicReady=!admin&&(!cloudMode||(siteReady&&!siteError));
+ // The static brand screen is present before React loads; release it only after
+ // the public content commits, or let the existing error/admin UI take over.
+ useEffect(()=>{
+  const boot=document.getElementById('ziyo-boot');
+  if(!boot||(!publicReady&&!admin&&!siteError))return;
+  boot.dataset.state='leaving';
+  boot.setAttribute('aria-hidden','true');
+  setTimeout(()=>boot.remove(),reduced||admin?0:300);
+ },[publicReady,admin,siteError,reduced]);
  useEffect(()=>{if(!publicReady)return;if(page==='section'){const timer=setTimeout(()=>scrollToId(id),100);return()=>clearTimeout(timer)}else scrollToTop(true)},[route,publicReady]);
  useMotion(pageKey+'|'+season.active,publicReady,reduced,site);
  const t=val=>{if(typeof val!=='string')return val;const copy=site.copy?.[val]||val;return lang==='ru'?(site.translations?.[val]||site.translations?.[copy]||ru[val]||copy):copy;};let body;
