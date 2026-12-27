@@ -1,4 +1,6 @@
 export const COPY_LABELS=[
+  "Qorong‘i rejimni yoqish",
+  "Yorug‘ rejimni yoqish",
   "Savdo bo‘limi",
   "Menyuni ochish",
   "Menyuni yopish",

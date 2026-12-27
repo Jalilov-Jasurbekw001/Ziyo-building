@@ -1,12 +1,13 @@
 import React,{useEffect,useState,useRef,useId,createContext,useContext} from 'react';
 import {createRoot} from 'react-dom/client';
-import {ArrowUpRight,ArrowRight,ArrowUp,MapPin,Menu,X,ChevronDown,ChevronRight,Phone,CheckCircle2,Building2,Gift,ShieldCheck,FileText,CalendarDays,ZoomIn,Search,SlidersHorizontal,House,Send,Clock,Image as ImageIcon,Construction,UserRound,MessageCircle,Check} from 'lucide-react';
+import {ArrowUpRight,ArrowRight,ArrowUp,MapPin,Menu,X,ChevronDown,ChevronRight,Phone,CheckCircle2,Building2,Gift,ShieldCheck,FileText,CalendarDays,ZoomIn,Search,SlidersHorizontal,House,Send,Clock,Image as ImageIcon,Construction,UserRound,MessageCircle,Check,Sun,Moon} from 'lucide-react';
 import '@fontsource/playfair-display/600.css';import '@fontsource/raleway/400.css';import '@fontsource/raleway/500.css';import '@fontsource/raleway/600.css';import '@fontsource/raleway/700.css';
-import {seed} from './seed';import {api,cloudMode} from './api';import {useMotion,scrollToId,scrollToTop,useReducedMotion} from './motion';import {getSeason} from './season';import {SnowCanvas,OrnamentCluster,SeasonalBar,SeasonalGreeting} from './seasonal';import Admin from './admin';import './styles.css';import './experience.css';
+import {seed} from './seed';import {api,cloudMode} from './api';import {useMotion,scrollToId,scrollToTop,useReducedMotion} from './motion';import {getSeason} from './season';import {SnowCanvas,OrnamentCluster,SeasonalBar,SeasonalGreeting} from './seasonal';import Admin from './admin';import './styles.css';import './experience.css';import './theme.css';
 const Ctx=createContext(null);export const useSite=()=>useContext(Ctx);const money=v=>Number(v).toLocaleString('uz-UZ')+' so‘m';
 const current=()=>location.hash.startsWith('#/')?location.hash.slice(2).split('?')[0]:'',go=p=>{location.hash='#/'+p;};
 const ru={'Loyihalar':'Проекты','Xonadonlar':'Квартиры','Aksiyalar':'Акции','Qurilish jarayoni':'Ход строительства','Kompaniya':'О компании','Bog‘lanish':'Связаться','Xonadon tanlash':'Выбрать квартиру','Loyihalarni ko‘rish':'Смотреть проекты','Loyihani ko‘rish':'Смотреть проект','Boshlang‘ich to‘lov':'Первоначальный взнос','Bo‘lib to‘lash':'Рассрочка','Foiz':'Процент','Taklif shartlari':'Условия предложения','Konsultatsiya olish':'Получить консультацию','Ismingiz':'Имя','Telefon raqamingiz':'Телефон','Qiziqtirgan loyiha':'Интересующий проект','Narxni aniqlash':'Узнать цену','Rejani ko‘rish':'Смотреть план','Yangi hayotingiz o‘z uyingizdan boshlanadi.':'Новая жизнь начинается с вашего дома.','Baxt va Bog‘ishamol turar joy loyihalari bilan tanishing. Oilangiz uchun mos xonadonni tanlang.':'Познакомьтесь с жилыми комплексами Baxt и Bog‘ishamol. Выберите квартиру для вашей семьи.','Ikki shahar. Siz uchun yangi imkoniyatlar.':'Два города. Новые возможности для вас.','Boshlang‘ich to‘lovsiz. O‘z uyingiz sari birinchi qadam.':'Без первоначального взноса. Первый шаг к своему дому.','Yangi xonadon bilan yoqimli imkoniyatlar':'Новые возможности с новой квартирой','Hayotingizga mos xonadonni toping':'Найдите свою квартиру','Faqat xonadon emas — yashash muhiti':'Не только квартира — среда для жизни','Ishonch — ochiq ma’lumotdan boshlanadi':'Доверие начинается с открытости','Yangi uyingizni birga tanlaymiz':'Выберем ваш новый дом вместе','Qurilmoqda':'Строится','Sotuv boshlanmoqda':'Старт продаж'};
 Object.assign(ru,{
+ 'Qorong‘i rejimni yoqish':'Включить тёмную тему','Yorug‘ rejimni yoqish':'Включить светлую тему',
  'Menyuni ochish':'Открыть меню','Menyuni yopish':'Закрыть меню','Savdo bo‘limi':'Отдел продаж',
  'Ismingizni kamida 2 ta harf bilan kiriting.':'Введите имя (не менее 2 символов).',
  'Telefon raqamingizni 9 ta raqam bilan kiriting.':'Введите 9 цифр номера телефона.',
@@ -23,13 +24,13 @@ function Btn({children,to,onClick,variant='',type='button',...rest}){return to?<
 function Logo({light=false}){const {site}=useSite();return <a className={'logo '+(light?'light':'')} href="#/" onClick={()=>{if(!current())scrollToTop()}}><span className="logo-icon"><img src={site.settings.logo} alt=""/></span><span>{site.settings.brand}</span></a>}
 function Anchor({id,children,onClick,cls=''}){return <a className={cls} href={'#/'+(id==='loyihalar'?'loyihalar':'section/'+id)} onClick={onClick}>{children}</a>}
 function Header(){
- const {site,t,lang,setLang,route}=useSite(),[open,setOpen]=useState(false);
+ const {site,t,lang,setLang,route,theme,toggleTheme}=useSite(),[open,setOpen]=useState(false);
  const headerRef=useRef(null),menuButton=useRef(null),menuId=useId();
  useEffect(()=>{
   const close=()=>setOpen(false);
   const key=e=>{if(e.key==='Escape'&&open){close();menuButton.current?.focus()}};
   const outside=e=>{if(open&&!headerRef.current?.contains(e.target))close()};
-  const media=matchMedia('(min-width:1151px)');
+  const media=matchMedia('(min-width:1241px)');
   window.addEventListener('hashchange',close);window.addEventListener('keydown',key);
   document.addEventListener('pointerdown',outside);media.addEventListener('change',close);
   return()=>{window.removeEventListener('hashchange',close);window.removeEventListener('keydown',key);document.removeEventListener('pointerdown',outside);media.removeEventListener('change',close)};
@@ -37,6 +38,7 @@ function Header(){
  const nav=[['Loyihalar','loyihalar'],['Xonadonlar','xonadonlar'],['Aksiyalar','aksiyalar'],['Qurilish jarayoni','qurilish'],['Kompaniya','kompaniya']];
  const isActive=url=>route===url||route.startsWith(url+'/')||(url==='loyihalar'&&route.startsWith('loyiha/'))||(url==='xonadonlar'&&route.startsWith('xonadon/'));
  const consult=e=>{setOpen(false);if(document.getElementById('ariza')){e.preventDefault();scrollToId('ariza')}};
+ const themeLabel=t(theme==='dark'?'Yorug‘ rejimni yoqish':'Qorong‘i rejimni yoqish');
  const contactLink=cls=><a className={'btn header-cta '+cls} href={site.sections?.contact===false?'#/konsultatsiya':'#/section/ariza'} onClick={consult} aria-label={t('Konsultatsiya olish')}><span>{t('Konsultatsiya olish')}</span><ArrowUpRight size={17} aria-hidden="true"/></a>;
  return <header className="header zi-header" ref={headerRef}>
   <div className="wrap header-inner">
@@ -48,6 +50,7 @@ function Header(){
    <div className="header-actions">
     {site.settings.phone&&<a className="header-phone" href={'tel:'+site.settings.phone} title={site.settings.phone} aria-label={t('Telefon orqali bog‘lanish')+' '+site.settings.phone}><Phone size={17}/></a>}
     <div className="language" aria-label={t('Til')}><button type="button" aria-pressed={lang==='uz'} className={lang==='uz'?'active':''} onClick={()=>setLang('uz')}>UZ</button><button type="button" aria-pressed={lang==='ru'} className={lang==='ru'?'active':''} onClick={()=>setLang('ru')}>RU</button></div>
+    <button type="button" className="theme-toggle" aria-label={themeLabel} title={themeLabel} aria-pressed={theme==='dark'} onClick={toggleTheme}>{theme==='dark'?<Sun size={19} aria-hidden="true"/>:<Moon size={18} aria-hidden="true"/>}</button>
     {contactLink('header-primary-cta')}
     <button ref={menuButton} type="button" className="icon-btn mobile-menu" aria-label={t(open?'Menyuni yopish':'Menyuni ochish')} aria-expanded={open} aria-controls={menuId} onClick={()=>setOpen(v=>!v)}>{open?<X size={22}/>:<Menu size={22}/>}</button>
    </div>
@@ -158,9 +161,19 @@ function Records({kind,project=''}){const {t,site}=useSite();const items=site[ki
 function Company(){const {t,site}=useSite();return <><section className="wrap section"><Heading title={t("Kompaniya haqida")}/><div className="split"><div><h2>{""+site.settings.brand+""}</h2><p>{t(site.settings.company)}</p><p>{""+t("Asoschisi:")+" "}{site.settings.founder}</p></div><Image src={site.content.companyImage} alt={t("Loyiha dizayn vizualizatsiyasi")} className="rounded"/></div></section><Trust/><Contact/></>}
 function NotFound(){const {t}=useSite();return <section className="wrap section empty"><h2>{""+t("Sahifa topilmadi")+""}</h2><Btn to="">{""+t("Bosh sahifa")+""}</Btn></section>}
 function Home(){const {site,season,lang,t}=useSite(),s=site.sections||{};return <><Hero/>{s.projects!==false&&<Projects/>}{season.active&&<SeasonalGreeting season={season} lang={lang} t={t}/>}{s.payment!==false&&<Payment/>}{s.promotions!==false&&<Promotions/>}{s.apartments!==false&&<Apartments/>}{s.amenities!==false&&<Amenities/>}{s.engineering!==false&&<Engineering/>}{s.trust!==false&&<Trust/>}{s.location!==false&&<Location/>}{s.faq!==false&&<FAQ/>}{s.contact!==false&&<Contact/>}</>}
+const THEME_KEY='ziyo-color-theme';
+function useSiteTheme(){
+ const [preference,setPreference]=useState(()=>{try{const value=localStorage.getItem(THEME_KEY);return value==='dark'||value==='light'?value:null}catch{return null}});
+ const [systemDark,setSystemDark]=useState(()=>matchMedia('(prefers-color-scheme: dark)').matches);
+ useEffect(()=>{const media=matchMedia('(prefers-color-scheme: dark)');const change=()=>setSystemDark(media.matches);change();media.addEventListener('change',change);return()=>media.removeEventListener('change',change)},[]);
+ const theme=preference||(systemDark?'dark':'light');
+ function toggleTheme(){const next=theme==='dark'?'light':'dark';setPreference(next);try{localStorage.setItem(THEME_KEY,next)}catch{}}
+ return {theme,toggleTheme};
+}
 function App(){
  const [site,setSite]=useState(seed),[siteError,setSiteError]=useState(''),[siteReady,setSiteReady]=useState(!cloudMode),[route,setRoute]=useState(current),[lang,setLang]=useState(localStorage.getItem('ziyo-lang')||'uz');
  const [effects,setEffects]=useState(()=>localStorage.getItem('ziyo-holiday-effects')!=='off'),[now,setNow]=useState(()=>new Date());
+ const {theme,toggleTheme}=useSiteTheme();
  const systemReduced=useReducedMotion(),[motionOverride,setMotionOverride]=useState(()=>{try{return localStorage.getItem('ziyo-motion-preference')==='full'}catch{return false}});
  const reduced=systemReduced&&!motionOverride,season=getSeason(site.settings,now);
  useEffect(()=>{try{localStorage.setItem('ziyo-motion-preference',motionOverride?'full':'system')}catch{}},[motionOverride]);
@@ -170,13 +183,19 @@ function App(){
  useEffect(()=>{document.title=site.settings.seoTitle||site.settings.brand;document.querySelector('meta[name=description]')?.setAttribute('content',site.settings.seoDescription||'');document.querySelector('link[rel=icon]')?.setAttribute('href',site.settings.logo||'/images/logo.png')},[site.settings]);
  useEffect(()=>{localStorage.setItem('ziyo-holiday-effects',effects?'on':'off')},[effects]);
  let [page,id]=route.split('/');const admin=page==='admin',pageKey=page==='section'?'':route,home=page===''||page==='section';
+ useEffect(()=>{
+  const root=document.documentElement,meta=document.querySelector('meta[name="theme-color"]');
+  if(!admin){root.dataset.siteTheme=theme;meta?.setAttribute('content',theme==='dark'?'#0c1915':'#063f35')}
+  else{delete root.dataset.siteTheme;meta?.setAttribute('content','#063f35')}
+  return()=>{delete root.dataset.siteTheme;meta?.setAttribute('content','#063f35')}
+ },[theme,admin]);
  const publicReady=!admin&&(!cloudMode||(siteReady&&!siteError));
  useEffect(()=>{if(!publicReady)return;if(page==='section'){const timer=setTimeout(()=>scrollToId(id),100);return()=>clearTimeout(timer)}else scrollToTop(true)},[route,publicReady]);
  useMotion(pageKey+'|'+season.active,publicReady,reduced,site);
  const t=val=>{if(typeof val!=='string')return val;const copy=site.copy?.[val]||val;return lang==='ru'?(site.translations?.[val]||site.translations?.[copy]||ru[val]||copy):copy;};let body;
  if(admin)return <Admin refreshPublic={refresh}/>;
- if(cloudMode&&(!siteReady||siteError))return <div className="admin-login"><section className="panel"><h2>{siteError?'Sayt vaqtincha mavjud emas':'Yuklanmoqda…'}</h2>{siteError&&<><p>Ma’lumotlar bazasi bilan bog‘lanib bo‘lmadi.</p><button className="btn" onClick={refresh}>Qayta urinish</button></>}<a href="#/admin">Boshqaruv paneli</a></section></div>;
+ if(cloudMode&&(!siteReady||siteError))return <div className="admin-login public-loading" data-theme={theme}><section className="panel"><h2>{siteError?'Sayt vaqtincha mavjud emas':'Yuklanmoqda…'}</h2>{siteError&&<><p>Ma’lumotlar bazasi bilan bog‘lanib bo‘lmadi.</p><button className="btn" onClick={refresh}>Qayta urinish</button></>}<a href="#/admin">Boshqaruv paneli</a></section></div>;
  switch(page){case 'loyihalar':body=<Projects listing/>;break;case 'loyiha':body=<Project key={id} id={id}/>;break;case 'xonadonlar':body=<Apartments key={id||'all'} project={id||''} full/>;break;case 'xonadon':body=<ApartmentDetail key={id} id={id}/>;break;case 'aksiyalar':body=<Promotions full/>;break;case 'kompaniya':body=<Company/>;break;case 'konsultatsiya':body=<Contact/>;break;case 'qurilish':body=<Records kind="updates"/>;break;case 'hujjatlar':body=<Records kind="documents"/>;break;case 'yangiliklar':body=<Records kind="news"/>;break;case 'maxfiylik':body=<section className="wrap section"><Heading title="Maxfiylik siyosati"/><p>{t(site.settings.privacy)}</p></section>;break;case 'section':case '':body=<Home/>;break;default:body=<NotFound/>;}
- return <Ctx.Provider value={{site,t,lang,setLang,route,season,effects,reduced}}><div className={'public-site '+(season.active?'holiday-theme ':'')+(!effects?'holiday-effects-off ':'')+(motionOverride?'motion-opt-in':'')}>{((home&&season.active)||systemReduced)&&<SeasonalBar season={{...season,active:home&&season.active}} lang={lang} effects={effects} setEffects={setEffects} reduced={reduced} systemReduced={systemReduced} motionOverride={motionOverride} setMotionOverride={setMotionOverride}/>}<Header/><main key={pageKey}>{body}</main><Footer/><button className="back-top" type="button" hidden aria-label="Sahifa boshiga qaytish" onClick={()=>scrollToTop()}><ArrowUp size={19}/></button></div></Ctx.Provider>
+ return <Ctx.Provider value={{site,t,lang,setLang,route,season,effects,reduced,theme,toggleTheme}}><div data-theme={theme} className={'public-site '+(season.active?'holiday-theme ':'')+(!effects?'holiday-effects-off ':'')+(motionOverride?'motion-opt-in':'')}>{((home&&season.active)||systemReduced)&&<SeasonalBar season={{...season,active:home&&season.active}} lang={lang} effects={effects} setEffects={setEffects} reduced={reduced} systemReduced={systemReduced} motionOverride={motionOverride} setMotionOverride={setMotionOverride}/>}<Header/><main key={pageKey}>{body}</main><Footer/><button className="back-top" type="button" hidden aria-label="Sahifa boshiga qaytish" onClick={()=>scrollToTop()}><ArrowUp size={19}/></button></div></Ctx.Provider>
 }
 createRoot(document.getElementById('root')).render(<App/>);
