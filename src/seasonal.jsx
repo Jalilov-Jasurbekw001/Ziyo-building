@@ -108,10 +108,16 @@ export function OrnamentCluster({hero=false}) {
     return()=>{observer?.disconnect();document.removeEventListener('visibilitychange',sync)};
   },[hero]);
   if(hero)return <div ref={ref} className="festive-ornaments hero-ornaments" aria-hidden="true">
+    <span className="ornament-light-string">{Array.from({length:7},(_,i)=><span key={i} className="ornament-light"/>)}</span>
     {['one','two','three'].map(name=><i key={name} className={'ornament ornament-'+name}>
+      <span className="ornament-halo"/>
       <span className="ornament-cap"/>
-      <span className="ornament-sphere"><span className="ornament-reflection"/><span className="ornament-spark"/></span>
+      <span className="ornament-sphere">
+        <span className="ornament-band"/><Snowflake className="ornament-crystal" strokeWidth={1.25}/>
+        <span className="ornament-reflection"/><span className="ornament-spark"/>
+      </span>
     </i>)}
+    {Array.from({length:5},(_,i)=><span key={i} className={'ornament-star ornament-star-'+(i+1)}/>)}
   </div>;
   return <div className="festive-ornaments" aria-hidden="true"><i className="ornament ornament-one"/><i className="ornament ornament-two"/><i className="ornament ornament-three"/><i className="gold-glint glint-one"/><i className="gold-glint glint-two"/><i className="gold-glint glint-three"/></div>;
 }

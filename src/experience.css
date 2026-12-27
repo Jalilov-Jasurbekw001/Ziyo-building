@@ -553,82 +553,143 @@
  .consult-project-copy strong{font-size:.78rem}
 }
 
-/* Hero only: dimensional glass ornaments with individually phased pendulums.
-   Static gradients supply the material; only transform/opacity are animated. */
+/* Hero-only Christmas jewellery: ruby, champagne and emerald glass.
+   Soft halos, decorative gold engraving and warm fairy lights bring the
+   festival to life. Only transform/opacity animate; material shading is static. */
 .cinematic-hero>.hero-ornaments{
-  right:6%;top:58px;width:246px;height:235px;opacity:.96;
-  transform:scale(.95);transform-origin:top right;z-index:-1;
+  right:6%;top:58px;width:246px;height:235px;opacity:1;
+  transform:scale(1.06);transform-origin:top right;z-index:-1;
 }
 .hero-ornaments .ornament{
-  --swing:5deg;--period:6.8s;--phase:-1.5s;
+  --swing:5deg;--period:6.8s;--phase:-1.5s;--glow:#ffd36b;
   animation:heroOrnamentPendulum var(--period) ease-in-out var(--phase) infinite;
 }
-.hero-ornaments .ornament-one{left:16px;--length:72px;--ball:48px;--swing:5deg;--period:7.2s;--phase:-2.1s}
-.hero-ornaments .ornament-two{left:108px;--length:119px;--ball:72px;--swing:4deg;--period:8.4s;--phase:-5.2s}
-.hero-ornaments .ornament-three{left:204px;--length:44px;--ball:34px;--swing:7deg;--period:5.8s;--phase:-3.5s}
+.hero-ornaments .ornament-one{left:12px;--length:73px;--ball:53px;--swing:5deg;--period:7.2s;--phase:-2.1s;--glow:#ff9777}
+.hero-ornaments .ornament-two{left:107px;--length:124px;--ball:75px;--swing:4deg;--period:8.4s;--phase:-5.2s;--glow:#ffe087}
+.hero-ornaments .ornament-three{left:207px;--length:50px;--ball:36px;--swing:7deg;--period:5.8s;--phase:-3.5s;--glow:#75e7ba}
 .hero-ornaments .ornament:before{
   width:1.5px;left:calc(50% - .75px);height:calc(var(--length) - 6px);
-  background:linear-gradient(#f4deaa45,#f7d990c9 48%,#fff0bd);
-  box-shadow:1px 0 1px #211a12a0;
+  background:linear-gradient(#f4deaa90,#ffdb87 48%,#fff6d6);
+  box-shadow:0 0 5px #ffd77f70,1px 0 1px #211a12a0;
 }
 .hero-ornaments .ornament:after{content:none}
+.hero-ornaments .ornament-halo{
+  position:absolute;top:calc(var(--length) - var(--ball)*.42);left:-42%;
+  width:184%;height:calc(var(--ball)*1.84);border-radius:50%;
+  background:radial-gradient(circle,var(--glow) 0%,transparent 69%);
+  opacity:.5;animation:heroOrnamentHalo 7s ease-in-out var(--phase) infinite;
+}
 .hero-ornaments .ornament-cap{
-  position:absolute;z-index:2;left:35%;width:30%;height:12px;top:calc(var(--length) - 9px);
+  position:absolute;z-index:2;left:34%;width:32%;height:12px;top:calc(var(--length) - 9px);
   border-radius:3px 3px 2px 2px;
-  background:repeating-linear-gradient(90deg,#81521f55 0 1px,transparent 1px 3px),linear-gradient(100deg,#8f602b,#f9e3a4 27%,#b98436 61%,#76501f);
-  box-shadow:0 1px 3px #1d170d80,inset 0 1px 0 #fff1c5;
+  background:repeating-linear-gradient(90deg,#87542155 0 1px,transparent 1px 3px),linear-gradient(100deg,#a67831,#fff0b9 27%,#e0a94c 61%,#906120);
+  box-shadow:0 1px 3px #1d170d80,inset 0 1px 0 #fff6d5,0 0 9px #ffdc7c65;
 }
 .hero-ornaments .ornament-cap:before{
-  content:"";position:absolute;bottom:90%;left:36%;width:28%;height:5px;border:1px solid #e8cb86;border-radius:50% 50% 0 0;
+  content:"";position:absolute;bottom:90%;left:36%;width:28%;height:5px;border:1px solid #ffe09b;border-radius:50% 50% 0 0;
 }
 .hero-ornaments .ornament-sphere{
   position:absolute;display:block;top:var(--length);left:0;width:var(--ball);height:var(--ball);
-  border-radius:50%;overflow:hidden;isolation:isolate;border:1px solid #e8c67a9e;
-  background:
-    radial-gradient(ellipse at 26% 18%,#fff9dd 0%,#fbe1a0 12%,#ddaf52 31%,#966325 58%,#523817 80%,#a97532 91%,#e8bb6c 97%,#94632d 100%);
-  box-shadow:inset -5px -6px 12px #37271050, inset 2px 1px 6px #fff6cf68,0 8px 19px #001b2590,0 0 15px #ecc36e2b;
+  border-radius:50%;overflow:hidden;isolation:isolate;border:1px solid #ffe3a9e8;
+  background:radial-gradient(ellipse at 29% 19%,#fffefa 0%,#fff4be 10%,#ffd571 31%,#f1b33b 49%,#bd7826 70%,#ffe09a 89%,#c88d34 100%);
+  box-shadow:inset -5px -6px 12px #71381158,inset 2px 1px 6px #fff8d9bb,0 8px 18px #001b2570,0 0 12px #ffdc87b0,0 0 26px #ffcc554d;
 }
 .hero-ornaments .ornament-one .ornament-sphere{
-  background:radial-gradient(ellipse at 30% 24%,#fff9e3,#eac67f 24%,#bd8e40 48%,#795222 68%,#d4a75c 90%,#8b5a2f 100%);
+  background:radial-gradient(ellipse at 27% 19%,#fff7d4 0%,#ffb88c 11%,#f96e55 28%,#cf3430 50%,#8e1927 72%,#f06445 88%,#a82a26 100%);
+  border-color:#ffd4a9;box-shadow:inset -5px -6px 10px #4b0c2560,inset 2px 1px 6px #fff0d780,0 8px 18px #001b2550,0 0 13px #ff8a5c99,0 0 24px #fe6a473d;
 }
 .hero-ornaments .ornament-two .ornament-sphere:before{
   content:"";position:absolute;inset:0;border-radius:inherit;
-  background:repeating-linear-gradient(105deg,#fce6ad25 0 1px,transparent 1px 5px,#411f0e18 5px 6px,transparent 6px 9px);
-  mask-image:radial-gradient(ellipse,#0009 28%,#000 70%);
+  background:repeating-linear-gradient(105deg,#fff0b755 0 1px,transparent 1px 5px,#a85d1c21 5px 6px,transparent 6px 9px);
+  mask-image:radial-gradient(ellipse,#0008 28%,#000 70%);
 }
 .hero-ornaments .ornament-three .ornament-sphere{
-  background:radial-gradient(circle at 28% 21%,#fffce1,#e7c47e 27%,#b1823e 53%,#795222 76%,#caa467 92%,#956839);
+  background:radial-gradient(ellipse at 28% 21%,#f0fff2 0%,#a5efbf 13%,#42c38a 30%,#139a66 51%,#075c41 75%,#84deb1 91%,#157850 100%);
+  border-color:#c4f2cd;box-shadow:inset -4px -5px 9px #06402e80,inset 1px 1px 5px #e2ffdcac,0 6px 14px #001b2560,0 0 12px #8ee8ad94,0 0 23px #6cddb74d;
 }
+.hero-ornaments .ornament-band{
+  position:absolute;left:-15%;right:-15%;top:44%;height:24%;
+  border-top:1px solid #fff4c7d9;border-bottom:1px solid #ffdf9bea;
+  border-radius:50%;transform:rotate(-13deg);
+  background:repeating-linear-gradient(45deg,transparent 0 5px,#fff5bf40 5px 6px,transparent 6px 9px);
+  box-shadow:0 -1px 2px #fff5b75e,0 1px 2px #ffd37c66;
+}
+.hero-ornaments .ornament-crystal{
+  position:absolute;top:26%;left:26%;width:48%;height:48%;color:#fff3c5;
+  opacity:.93;filter:drop-shadow(0 1px 1px #69401f90);
+}
+.hero-ornaments .ornament-two .ornament-crystal{color:#fffbed;opacity:1}
 .hero-ornaments .ornament-reflection{
-  position:absolute;top:9%;left:13%;height:46%;width:34%;border-radius:50%;
-  background:radial-gradient(ellipse at 38% 30%,#fffcecde 0%,#fff2c65c 38%,transparent 72%);
-  transform:rotate(35deg);animation:heroOrnamentReflection 5.8s ease-in-out var(--phase) infinite;
+  position:absolute;top:7%;left:9%;height:46%;width:38%;border-radius:50%;
+  background:radial-gradient(ellipse at 38% 30%,#fffdf6f5 0%,#fff4cd9e 32%,transparent 72%);
+  transform:rotate(35deg);animation:heroOrnamentReflection 6s ease-in-out var(--phase) infinite;
 }
 .hero-ornaments .ornament-spark{
-  position:absolute;z-index:1;width:23%;height:23%;left:20%;top:18%;
-  transform:scale(.55);opacity:.35;
-  background:radial-gradient(circle,#fffdeb 0%,#fff4c3 14%,#f2d08f66 25%,transparent 70%);
-  animation:heroOrnamentSpark 4.8s ease-in-out var(--phase) infinite;
+  position:absolute;z-index:1;width:34%;height:34%;left:13%;top:12%;
+  transform:scale(.75);opacity:.75;
+  background:radial-gradient(circle,#fff 0%,#fff7d2 14%,#ffe09c99 25%,transparent 70%);
+  animation:heroOrnamentSpark 6s ease-in-out var(--phase) infinite;
 }
 .hero-ornaments .ornament-spark:before,.hero-ornaments .ornament-spark:after{
   content:"";position:absolute;left:45%;top:0;height:100%;width:10%;border-radius:50%;
-  background:linear-gradient(transparent,#fffdec,transparent);
+  background:linear-gradient(transparent,#fffef5,transparent);
 }
 .hero-ornaments .ornament-spark:after{transform:rotate(90deg)}
+
+/* Seven suspended fairy lights and five luminous stars, all decorative. */
+.hero-ornaments .ornament-light-string{
+  position:absolute;top:11px;left:-6px;width:calc(100% + 12px);height:35px;
+  border-bottom:1px solid #ffd78baf;border-radius:0 0 50% 50%;
+  box-shadow:0 2px 5px #ffcf7855;
+}
+.hero-ornaments .ornament-light{
+  --light:#ffe296;--phase:0s;position:absolute;z-index:1;left:0;top:0;width:7px;height:10px;
+  border-radius:45% 45% 60% 60%;border:1px solid #fff7d7ba;background:radial-gradient(ellipse at 40% 39%,#fffefa 0%,var(--light) 48%,#d79945 100%);
+  box-shadow:0 0 7px 3px var(--light),0 0 17px 4px color-mix(in srgb,var(--light) 45%,transparent);
+  animation:heroFairyLight 5.5s ease-in-out var(--phase) infinite;
+}
+.hero-ornaments .ornament-light:nth-child(1){left:5%;top:14px;--phase:-1s;--light:#ffd78a}
+.hero-ornaments .ornament-light:nth-child(2){left:20%;top:25px;--phase:-2.8s;--light:#ffb68e}
+.hero-ornaments .ornament-light:nth-child(3){left:35%;top:31px;--phase:-.9s;--light:#fff2bd}
+.hero-ornaments .ornament-light:nth-child(4){left:50%;top:32px;--phase:-3.9s;--light:#9ef3c5}
+.hero-ornaments .ornament-light:nth-child(5){left:65%;top:30px;--phase:-1.9s;--light:#fff0ad}
+.hero-ornaments .ornament-light:nth-child(6){left:80%;top:24px;--phase:-4.7s;--light:#ffb28d}
+.hero-ornaments .ornament-light:nth-child(7){left:94%;top:13px;--phase:-2.4s;--light:#ffe49a}
+.hero-ornaments .ornament-star{
+  --size:16px;--phase:0s;position:absolute;width:var(--size);height:var(--size);
+  background:radial-gradient(circle,#fff9dd 0%,#ffe6a259 23%,transparent 69%);
+  filter:drop-shadow(0 0 5px #ffdf86);
+  opacity:.85;animation:heroFairyStar 7s ease-in-out var(--phase) infinite;
+}
+.hero-ornaments .ornament-star:before,.hero-ornaments .ornament-star:after{
+  content:"";position:absolute;top:0;left:44%;width:12%;height:100%;border-radius:50%;
+  background:linear-gradient(transparent,#fff6cb 45%,#fff 50%,#fff6cb 55%,transparent);
+}
+.hero-ornaments .ornament-star:after{transform:rotate(90deg)}
+.hero-ornaments .ornament-star-1{left:-12px;top:111px;--size:22px;--phase:-.5s}
+.hero-ornaments .ornament-star-2{left:76px;top:71px;--size:15px;--phase:-3.2s}
+.hero-ornaments .ornament-star-3{left:191px;top:137px;--size:24px;--phase:-5.3s}
+.hero-ornaments .ornament-star-4{left:70px;top:184px;--size:16px;--phase:-1.8s}
+.hero-ornaments .ornament-star-5{left:232px;top:106px;--size:13px;--phase:-4.4s}
 @keyframes heroOrnamentPendulum{
   0%,100%{transform:rotate(calc(-1 * var(--swing)))}
   50%{transform:rotate(var(--swing))}
 }
 @keyframes heroOrnamentReflection{
-  0%,100%{transform:translateX(-7%) rotate(35deg);opacity:.72}
+  0%,100%{transform:translateX(-7%) rotate(35deg);opacity:.78}
   50%{transform:translateX(13%) rotate(43deg);opacity:1}
 }
 @keyframes heroOrnamentSpark{
-  0%,38%,100%{opacity:.23;transform:scale(.55)}
-  54%{opacity:.95;transform:scale(1.12)}
-  68%{opacity:.35;transform:scale(.7)}
+  0%,100%{opacity:.6;transform:scale(.75)}
+  50%{opacity:1;transform:scale(1.12)}
 }
+@keyframes heroOrnamentHalo{
+  0%,100%{opacity:.36;transform:scale(.95)}
+  50%{opacity:.63;transform:scale(1.07)}
+}
+@keyframes heroFairyLight{0%,100%{opacity:.68;transform:scale(.94)}50%{opacity:1;transform:scale(1.07)}}
+@keyframes heroFairyStar{0%,100%{opacity:.55;transform:scale(.78) rotate(-8deg)}50%{opacity:1;transform:scale(1.18) rotate(8deg)}}
 .hero-ornaments[data-paused="true"] *{animation-play-state:paused}
 @media(max-width:650px){
-  .cinematic-hero>.hero-ornaments{right:3%;top:96px;transform:scale(.52);opacity:.86}
+  .cinematic-hero>.hero-ornaments{right:5%;top:96px;transform:scale(.55);opacity:.92}
 }
