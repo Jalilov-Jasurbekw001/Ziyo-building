@@ -30,7 +30,7 @@ function Header(){
   const close=()=>setOpen(false);
   const key=e=>{if(e.key==='Escape'&&open){close();menuButton.current?.focus()}};
   const outside=e=>{if(open&&!headerRef.current?.contains(e.target))close()};
-  const media=matchMedia('(min-width:1441px)');
+  const media=matchMedia('(min-width:901px)');
   window.addEventListener('hashchange',close);window.addEventListener('keydown',key);
   document.addEventListener('pointerdown',outside);media.addEventListener('change',close);
   return()=>{window.removeEventListener('hashchange',close);window.removeEventListener('keydown',key);document.removeEventListener('pointerdown',outside);media.removeEventListener('change',close)};
