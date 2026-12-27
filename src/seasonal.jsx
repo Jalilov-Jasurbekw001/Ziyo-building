@@ -95,7 +95,24 @@ export function SnowCanvas({reduced = false}) {
   return <><canvas ref={ref} className="season-snow" aria-hidden="true"/>{fallback&&<div className={'season-snow-fallback'+(reduced?' is-static':'')} aria-hidden="true">{Array.from({length:32},(_,i)=><i key={i} style={{left:`${(i*37)%100}%`,fontSize:`${9+i%5*3}px`,animationDelay:`-${i*1.17}s`,animationDuration:`${12+i%8}s`,top:`${(i*23)%100}%`}}>❄</i>)}</div>}</>;
 }
 
-export function OrnamentCluster() {
+export function OrnamentCluster({hero=false}) {
+  const ref=useRef(null);
+  useEffect(()=>{
+    if(!hero||!ref.current)return;
+    const node=ref.current;
+    let visible=true;
+    const sync=()=>{node.dataset.paused=String(!visible||document.visibilityState==='hidden')};
+    const observer=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}):null;
+    observer?.observe(node.closest('.cinematic-hero')||node);
+    document.addEventListener('visibilitychange',sync);sync();
+    return()=>{observer?.disconnect();document.removeEventListener('visibilitychange',sync)};
+  },[hero]);
+  if(hero)return <div ref={ref} className="festive-ornaments hero-ornaments" aria-hidden="true">
+    {['one','two','three'].map(name=><i key={name} className={'ornament ornament-'+name}>
+      <span className="ornament-cap"/>
+      <span className="ornament-sphere"><span className="ornament-reflection"/><span className="ornament-spark"/></span>
+    </i>)}
+  </div>;
   return <div className="festive-ornaments" aria-hidden="true"><i className="ornament ornament-one"/><i className="ornament ornament-two"/><i className="ornament ornament-three"/><i className="gold-glint glint-one"/><i className="gold-glint glint-two"/><i className="gold-glint glint-three"/></div>;
 }
 
