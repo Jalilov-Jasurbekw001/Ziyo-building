@@ -1,91 +1,113 @@
-import React, {useEffect, useRef} from 'react';
-import {Snowflake, Sparkles, ArrowUpRight, Pause, Play} from 'lucide-react';
+import React, {useEffect, useRef, useState} from 'react';
+import {Snowflake, Sparkles, ArrowUpRight, Pause, Play, Waves} from 'lucide-react';
 
-// Canvas snow remains visible on the hero. Reduced-motion users see static flakes.
-export function SnowCanvas({enabled = true}) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas || !enabled) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    let width=0,height=0,particles=[],frame=0,last=0,visible=true,disposed=false;
+// A single viewport layer survives route changes and never intercepts input.
+export function SnowCanvas({reduced = false}) {
+  const ref=useRef(null);
+  const [fallback,setFallback]=useState(false);
+  useEffect(()=>{
+    const canvas=ref.current;
+    if(!canvas)return;
+    const ctx=canvas.getContext('2d');
+    if(!ctx){setFallback(true);return;}
+    let width=0,height=0,particles=[],frame=0,last=0,disposed=false,contextLost=false;
+    // Keep snow at 30 FPS so scroll and interactions retain the main 60 FPS budget.
+    const frameInterval=1000/30;
     const create=(initial=false)=>{
-      const crystal=Math.random()<.18;
-      return {x:Math.random()*width,y:initial?Math.random()*height:-12,
-        r:crystal?3.2+Math.random()*2.4:1.15+Math.random()*2.1,
-        speed:18+Math.random()*35,drift:-12+Math.random()*24,
-        phase:Math.random()*Math.PI*2,alpha:.58+Math.random()*.36,
-        crystal,gold:Math.random()<.08};
+      const crystal=Math.random()<.28;
+      return {x:Math.random()*width,y:initial?Math.random()*height:-14,
+        r:crystal?3.8+Math.random()*2.1:1.65+Math.random()*2.1,
+        speed:24+Math.random()*43,drift:-13+Math.random()*26,
+        phase:Math.random()*Math.PI*2,alpha:.72+Math.random()*.26,
+        crystal,gold:!crystal&&Math.random()<.08};
     };
     function paint(){
+      if(contextLost)return;
       ctx.clearRect(0,0,width,height);
+      ctx.lineCap='round';
       for(const p of particles){
-        ctx.fillStyle=ctx.strokeStyle=p.gold?`rgba(246,216,154,${p.alpha})`:`rgba(255,255,255,${p.alpha})`;
+        ctx.globalAlpha=p.alpha;
         ctx.beginPath();
         if(p.crystal){
-          ctx.lineWidth=1.15;ctx.lineCap='round';
           for(let i=0;i<3;i++){
-            const angle=p.phase+i*Math.PI/3,dx=Math.cos(angle)*p.r,dy=Math.sin(angle)*p.r;
+            const a=p.phase+i*Math.PI/3,dx=Math.cos(a)*p.r,dy=Math.sin(a)*p.r;
             ctx.moveTo(p.x-dx,p.y-dy);ctx.lineTo(p.x+dx,p.y+dy);
           }
-          ctx.stroke();
+          // A soft dark outline keeps white flakes legible on cream backgrounds.
+          ctx.strokeStyle='rgba(13,55,50,.48)';ctx.lineWidth=2.8;ctx.stroke();
+          ctx.strokeStyle='#fff';ctx.lineWidth=1.35;ctx.stroke();
         }else{
-          ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+          ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+          ctx.strokeStyle='rgba(13,55,50,.38)';ctx.lineWidth=1.15;ctx.stroke();
+          ctx.fillStyle=p.gold?'#f2d49a':'#fff';ctx.fill();
         }
       }
+      ctx.globalAlpha=1;
     }
     function resize(){
-      if(disposed)return;
+      if(disposed||contextLost)return;
       const rect=canvas.getBoundingClientRect();
       if(rect.width<1||rect.height<1)return;
+      const oldW=width,oldH=height;
       width=rect.width;height=rect.height;
-      const ratio=Math.min(devicePixelRatio||1,1.75);
-      canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
-      ctx.setTransform(ratio,0,0,ratio,0,0);
-      const count=Math.max(width<650?40:78,Math.min(width<650?70:140,Math.round(width*height/8500)));
-      particles=Array.from({length:count},()=>create(true));
-      paint(); // Display flakes immediately, even if the next animation frame is delayed.
+      // Limit backing-store pixels on high-DPI/large screens and avoid large GPU allocations.
+      const ratio=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1600000/(width*height)));
+      canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio));
+      ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+      const max=width<650?64:146;
+      const count=Math.max(width<650?38:78,Math.min(max,Math.round(width*height/10500)));
+      if(oldW&&oldH)for(const p of particles){p.x*=width/oldW;p.y*=height/oldH;}
+      particles.length=Math.min(particles.length,count);
+      while(particles.length<count)particles.push(create(true));
+      paint();
     }
     function stop(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;}
-    function playing(){return !disposed&&visible&&document.visibilityState!=='hidden'&&!motion.matches;}
+    function playing(){return !disposed&&!contextLost&&!reduced&&document.visibilityState!=='hidden';}
     function draw(time){
       frame=0;
       if(!playing())return;
-      if(!last||time-last>=32){
-        const dt=Math.min((time-(last||time))/1000,.08);last=time;
-        for(let i=0;i<particles.length;i++){
-          const p=particles[i];
-          p.y+=p.speed*dt;p.x+=(p.drift+Math.sin(time*.0008+p.phase)*12)*dt;
-          if(p.y>height+12||p.x<-16||p.x>width+16)particles[i]=create();
-        }
-        paint();
+      if(last&&time-last<frameInterval-2){frame=requestAnimationFrame(draw);return;}
+      const dt=Math.min((time-(last||time))/1000,.10);last=time;
+      for(let i=0;i<particles.length;i++){
+        const p=particles[i];
+        p.y+=p.speed*dt;p.x+=(p.drift+Math.sin(time*.0008+p.phase)*12)*dt;
+        if(p.y>height+14||p.x<-16||p.x>width+16)particles[i]=create();
       }
+      paint();
       frame=requestAnimationFrame(draw);
     }
     function sync(){
       if(playing()){if(!frame){last=0;frame=requestAnimationFrame(draw);}}
-      else{stop();if(motion.matches&&width&&height)paint();}
+      else{stop();if(reduced&&width&&height)paint();}
     }
+    function lost(e){e.preventDefault();contextLost=true;stop();setFallback(true);}
+    function restored(){contextLost=false;resize();setFallback(false);sync();}
     const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;ro?.observe(canvas);
-    const io=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}):null;io?.observe(canvas);
     resize();sync();
     window.addEventListener('resize',resize,{passive:true});
     document.addEventListener('visibilitychange',sync);
-    motion.addEventListener('change',sync);
-    return()=>{disposed=true;stop();ctx.clearRect(0,0,width,height);ro?.disconnect();io?.disconnect();window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',sync);motion.removeEventListener('change',sync);};
-  },[enabled]);
-  return <canvas ref={ref} className="season-snow" aria-hidden="true"/>;
+    canvas.addEventListener('contextlost',lost);canvas.addEventListener('contextrestored',restored);
+    return()=>{disposed=true;stop();ro?.disconnect();window.removeEventListener('resize',resize);
+      document.removeEventListener('visibilitychange',sync);canvas.removeEventListener('contextlost',lost);
+      canvas.removeEventListener('contextrestored',restored);};
+  },[reduced]);
+  return <><canvas ref={ref} className="season-snow" aria-hidden="true"/>{fallback&&<div className={'season-snow-fallback'+(reduced?' is-static':'')} aria-hidden="true">{Array.from({length:32},(_,i)=><i key={i} style={{left:`${(i*37)%100}%`,fontSize:`${9+i%5*3}px`,animationDelay:`-${i*1.17}s`,animationDuration:`${12+i%8}s`,top:`${(i*23)%100}%`}}>❄</i>)}</div>}</>;
 }
 
 export function OrnamentCluster() {
   return <div className="festive-ornaments" aria-hidden="true"><i className="ornament ornament-one"/><i className="ornament ornament-two"/><i className="ornament ornament-three"/><i className="gold-glint glint-one"/><i className="gold-glint glint-two"/><i className="gold-glint glint-three"/></div>;
 }
 
-export function SeasonalBar({season, lang, effects, setEffects, reduced}) {
-  const russian = lang === 'ru';
-  return <div className="season-bar"><div className="wrap season-bar-inner"><div className="season-bar-message"><Snowflake size={16} aria-hidden="true"/><span>{season.greeting || (russian ? `С наступающим ${season.year} годом!` : `Yangi ${season.year}-yil muborak bo‘lsin!`)}</span></div><button className="season-effect-button" type="button" aria-pressed={effects} onClick={()=>setEffects(!effects)} aria-label={russian?'Анимация снега':'Bayram animatsiyasi'}>{effects?<Pause size={13}/>:<Play size={13}/>}<span>{effects ? (reduced?(russian?'Снег без движения':'Qor (statik)'):(russian?'Снег включён':'Qor yoqilgan')) : (russian?'Снег выключен':'Qor o‘chiq')}</span></button></div></div>;
+export function SeasonalBar({season,lang,effects,setEffects,reduced,systemReduced,motionOverride,setMotionOverride}) {
+  const russian=lang==='ru';
+  const motionLabel=motionOverride?(russian?'Вернуть системные настройки':'Tizim sozlamasiga qaytish'):(russian?'Включить плавную прокрутку и анимацию':'Silliq scroll va animatsiyani yoqish');
+  return <div className={'season-bar'+(systemReduced?' has-motion-choice':'')}><div className="wrap season-bar-inner">
+    {season.active&&<div className="season-bar-message"><Snowflake size={16} aria-hidden="true"/><span>{season.greeting||(russian?`С наступающим ${season.year} годом!`:`Yangi ${season.year}-yil muborak bo‘lsin!`)}</span></div>}
+    <div className="season-controls">
+      {systemReduced&&<button type="button" className="motion-choice-button" aria-pressed={motionOverride} aria-label={motionLabel} title={motionLabel} onClick={()=>setMotionOverride(!motionOverride)}><Waves size={14}/><span>{motionOverride?(russian?'Анимация: вкл.':'Animatsiya yoqilgan'):(russian?'Включить анимацию':'Animatsiyalarni yoqish')}</span></button>}
+      {season.active&&<button className="season-effect-button" type="button" aria-pressed={effects} onClick={()=>setEffects(!effects)} aria-label={russian?'Анимация снега':'Bayram animatsiyasi'}>{effects?<Pause size={13}/>:<Play size={13}/>}<span>{effects?(reduced?(russian?'Снег без движения':'Qor (statik)'):(russian?'Снег включён':'Qor yoqilgan')):(russian?'Снег выключен':'Qor o‘chiq')}</span></button>}
+    </div>
+  </div></div>;
 }
 
 export function SeasonalGreeting({season,lang,t=v=>v}) {

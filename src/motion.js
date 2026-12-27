@@ -47,11 +47,14 @@ export function useMotion(key, enabled=true, reduced=false, contentRevision=null
     }
     function onScroll(){if(!frame)frame=requestAnimationFrame(paintScroll);}
     paintScroll();window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});
-    if(reduced || matchMedia(reducedQuery).matches) return()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll);};
+    if(reduced) return()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll);};
 
-    const lenis=new Lenis({duration:1.08,smoothWheel:true,anchors:false,autoRaf:false});
+    // The effective preference already honors the OS unless the visitor explicitly opts in.
+    // Lerp handles both stepped mice and bursts of high-resolution touchpad input.
+    const lenis=new Lenis({lerp:.085,smoothWheel:true,smoothKeyboard:true,allowNestedScroll:true,
+      anchors:false,autoRaf:false,respectReducedMotion:false,stopInertiaOnNavigate:true});
     activeLenis=lenis;lenis.on('scroll',()=>{ScrollTrigger.update();onScroll();});
-    const tick=t=>lenis.raf(t*1000);gsap.ticker.add(tick);
+    const tick=()=>lenis.raf(performance.now());gsap.ticker.add(tick);
     const countElements=[];
     const ctx=gsap.context(()=>{
       const hero=root.querySelector('.hero');
