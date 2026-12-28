@@ -1,6 +1,6 @@
 import React,{useEffect,useState,useRef,useId,createContext,useContext} from 'react';
 import {createRoot} from 'react-dom/client';
-import {ArrowUpRight,ArrowRight,ArrowUp,MapPin,Menu,X,ChevronDown,ChevronRight,Phone,CheckCircle2,Building2,Gift,ShieldCheck,FileText,CalendarDays,ZoomIn,Search,SlidersHorizontal,House,Send,Clock,Image as ImageIcon,Construction,UserRound,MessageCircle,Check,Sun,Moon} from 'lucide-react';
+import {ArrowUpRight,ArrowRight,ArrowUp,MapPin,Menu,X,ChevronDown,ChevronRight,Phone,CheckCircle2,Building2,Gift,ShieldCheck,FileText,CalendarDays,ZoomIn,Search,SlidersHorizontal,House,Send,Clock,Image as ImageIcon,Construction,UserRound,MessageCircle,Check,Sun,Moon,Navigation} from 'lucide-react';
 import '@fontsource/playfair-display/600.css';import '@fontsource/raleway/400.css';import '@fontsource/raleway/500.css';import '@fontsource/raleway/600.css';import '@fontsource/raleway/700.css';
 import {seed} from './seed';import {api,cloudMode} from './api';import {useMotion,scrollToId,scrollToTop,useReducedMotion} from './motion';import {getSeason} from './season';import {SnowCanvas,OrnamentCluster,SeasonalBar,SeasonalGreeting} from './seasonal';import Admin from './admin';import './styles.css';import './experience.css';import './theme.css';
 const Ctx=createContext(null);export const useSite=()=>useContext(Ctx);const money=v=>Number(v).toLocaleString('uz-UZ')+' so‘m';
@@ -14,6 +14,14 @@ Object.assign(ru,{
  'Loyihani tanlang.':'Выберите проект.','Rozilikni belgilash kerak.':'Необходимо согласие.',
  'Ariza yuborilmadi. Qayta urinib ko‘ring.':'Не удалось отправить заявку. Попробуйте ещё раз.',
  'Telefon orqali bog‘lanish':'Связаться по телефону',
+ 'Savdo ofisimizga tashrif buyuring':'Посетите наш офис продаж',
+ 'Savdo ofisi':'Офис продаж',
+ 'Savdo ofisi manzili':'Адрес офиса продаж',
+ 'Yo‘nalish olish':'Построить маршрут',
+ 'Xaritada ochish':'Открыть на карте',
+ 'Savdo ofisi xaritasi':'Карта офиса продаж',
+ 'Ish vaqti':'Часы работы',
+ 'Loyiha manzillari':'Адреса проектов',
  'Yuborilmoqda…':'Отправляем…','Ismingizni kiriting':'Введите имя',
  'Shaxsiy ma’lumotlar':'Персональные данные','qayta ishlanishiga roziman.':'согласен(-на) на обработку.',
  'Arizangiz qabul qilindi.':'Ваша заявка принята.','Siz bilan bog‘lanish uchun ma’lumotlaringiz saqlandi.':'Ваши данные сохранены для обратной связи.','Yangi ariza':'Новая заявка'
@@ -89,7 +97,57 @@ function Apartments({project='',full=false}){const {site,t}=useSite();const [p,s
 function Amenities({project='bogishamol'}){const {t,site}=useSite(),items=site.amenities.filter(a=>a.project===project);if(!items.length)return null;return <section className="section wrap" id="qulayliklar"><Heading label={site.projects.find(p=>p.id===project)?.name+' · '+site.projects.find(p=>p.id===project)?.city} title={site.content.lifestyleTitle} desc={t("Taqdimotda ko‘zda tutilgan yashash qulayliklari.")}/><div className="mosaic">{items.slice(0,3).map((a,i)=><div className={'mosaic-item item-'+i} key={a.id} data-reveal><Image src={a.image} alt={t(a.title)}/><div>{t(a.title)}<small>{""+t("Loyihada ko‘zda tutilgan")+""}</small></div></div>)}</div><div className="amenity-list">{items.map(a=><div key={a.id}><CheckCircle2 size={18}/>{t(a.title)}</div>)}</div></section>}
 function Engineering(){const {t,site}=useSite();return <section className="section wrap split" id="engineering"><div className="feature-image" data-reveal><Image src={site.content.engineeringImage} alt={t("Fasad bo‘yicha taqdimot tasviri")}/></div><div data-reveal><div className="eyebrow">{""+t("Qurilish sifati")+""}</div><h2>{t(site.content.engineeringTitle)}</h2><div className="accordion">{site.engineering.map((e,i)=><details key={e.id} open={i===0||undefined}><summary>{t(e.title)}<ChevronDown size={17}/></summary><p>{t(e.text)}</p></details>)}</div></div></section>}
 function Trust(){const {t,site}=useSite();return <section id="ishonch" className="section trust"><div className="wrap"><Heading label={t("Ziyo Building")} title={site.content.trustTitle} desc={t("Kompaniya tarixi, avvalgi obyektlar va loyiha bo‘yicha hujjatlar.")}/><div className="trust-numbers" data-reveal><div><strong>{site.settings.startedYear}</strong><span>{""+t("Qurilish sohasidagi faoliyat")+""}</span></div><div><strong>{site.settings.brandYear}</strong><span>{""+t("Ziyo Building nomi ostida")+""}</span></div><div><strong aria-label={site.settings.projectCount+"+"}><span data-count-up={site.settings.projectCount}>{site.settings.projectCount}</span>+</strong><span>{""+t("Taqdimotda keltirilgan loyihalar")+""}</span></div></div><div className="trust-info"><div data-reveal><ShieldCheck/><h3>{""+t("Loyiha hujjatlari")+""}</h3><p>{""+t("Rasmiy hujjatlar loyiha kesimida joylashtiriladi.")+""}</p><Btn to="hujjatlar" variant="outline">{""+t("Hujjatlarni ko‘rish")+""}</Btn></div><div data-reveal><Construction/><h3>{""+t("Qurilish jarayoni")+""}</h3><p>{""+t("Obyektlar bo‘yicha yangiliklar va tasdiqlangan fotolar.")+""}</p><Btn to="qurilish" variant="outline">{""+t("Jarayonni kuzatish")+""}</Btn></div></div><h3 className="subhead">{""+t("Avvalgi loyihalar")+""}</h3><div className="portfolio-grid">{site.portfolio.map(p=><article key={p.id} data-reveal><Image src={p.image} alt={t(p.title)}/><div><h3>{t(p.title)}</h3><p><MapPin size={14}/>{p.city}</p></div></article>)}</div></div></section>}
-function Location(){const {t,site}=useSite(),[id,setId]=useState(site.projects[0]?.id);const p=site.projects.find(p=>p.id===id)||site.projects[0];if(!p)return null;return <section className="wrap section" id="joylashuv"><Heading label={t("Joylashuv")} title={site.content.locationTitle}/><div className="tabs">{site.projects.map(pr=><button key={pr.id} onClick={()=>setId(pr.id)} className={pr.id===p.id?'active':''}>{pr.name} — {pr.city}</button>)}</div><div className="location-grid" data-reveal><div><MapPin size={30}/><h3>{p.name} — {p.city}</h3><p>{p.address||'Aniq obyekt manzili savdo bo‘limida aniqlanadi.'}</p>{site.settings.office&&<p>{""+t("Savdo ofisi:")+" "}{site.settings.office}</p>}<Btn to="section/ariza">{""+t("Manzilni aniqlash")+""}</Btn></div><div className="location-visual">{p.mapUrl&&<a className="btn outline" href={p.mapUrl} target="_blank" rel="noreferrer">{t("Xaritada ko‘rish")}</a>}<Building2 size={34}/><strong>{p.city}</strong><span>{""+t("Manzil tasdiqlangach xarita joylashtiriladi.")+""}</span></div></div></section>}
+// The sales office is independent of project construction addresses.
+function officeCoordinates(value){
+ const parts=String(value||'').trim().split(',').map(v=>v.trim());
+ if(parts.length!==2||parts.some(v=>!/^[-+]?\d+(?:\.\d+)?$/.test(v)))return '';
+ const [lat,lng]=parts.map(Number);
+ return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180?lat+','+lng:'';
+}
+function httpsMapLink(value){
+ try{const url=new URL(String(value||''));return url.protocol==='https:'&&!url.username&&!url.password?url.href:''}catch{return ''}
+}
+function OfficeLocation({settings}){
+ const {t}=useSite(),coords=officeCoordinates(settings.officeCoordinates),mapLink=httpsMapLink(settings.officeMapUrl);
+ const googleMap=coords?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(coords):'';
+ const directions=coords?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(coords):mapLink;
+ const phone=String(settings.phone||'').trim(),digits=phone.replace(/[^0-9]/g,''),phoneHref=digits.length>=7&&digits.length<=15?'tel:'+(phone.startsWith('+')?'+':'')+digits:'';
+ const alternate=mapLink||googleMap;
+ const yandex=mapLink&&/^https:\/\/(?:[^/]+\.)?yandex\.(?:com|uz|ru)\//i.test(mapLink);
+ return <div className="office-location-card" data-reveal>
+  <div className="office-location-info">
+   <div className="office-location-emblem"><MapPin size={27} aria-hidden="true"/></div>
+   <div className="office-location-copy"><span className="eyebrow">{t('Savdo ofisi')}</span><h3>{settings.brand}</h3></div>
+   <div className="office-address-row"><MapPin size={21} aria-hidden="true"/><div><span>{t('Savdo ofisi manzili')}</span><strong>{t(settings.office)}</strong></div></div>
+   {phoneHref&&<a className="office-address-row office-phone" href={phoneHref}><Phone size={20} aria-hidden="true"/><div><span>{t('Telefon orqali bog‘lanish')}</span><strong>{phone}</strong></div></a>}
+   {settings.hours&&<div className="office-address-row"><Clock size={20} aria-hidden="true"/><div><span>{t('Ish vaqti')}</span><strong>{settings.hours}</strong></div></div>}
+   <div className="office-map-actions">
+    {directions&&<a className="btn office-direction" href={directions} target="_blank" rel="noopener noreferrer"><Navigation size={18} aria-hidden="true"/>{t('Yo‘nalish olish')}<ArrowUpRight size={16} aria-hidden="true"/></a>}
+    {alternate&&<a className="btn outline office-map-link" href={alternate} target="_blank" rel="noopener noreferrer">{yandex?'Yandex Maps':t('Xaritada ochish')}<ArrowUpRight size={16} aria-hidden="true"/></a>}
+   </div>
+  </div>
+  <div className="office-map-frame">
+   {coords?<iframe title={t('Savdo ofisi xaritasi')} src={'https://maps.google.com/maps?q='+encodeURIComponent(coords)+'&z=16&output=embed'} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen/>:<div className="office-map-empty"><MapPin size={38} aria-hidden="true"/><strong>{t('Savdo ofisi')}</strong><p>{t(settings.office)}</p></div>}
+   <div className="office-map-label"><span className="office-map-label-icon"><MapPin size={17} aria-hidden="true"/></span><div><strong>{t('Savdo ofisi')}</strong><small>{settings.office}</small></div>{googleMap&&<a href={googleMap} target="_blank" rel="noopener noreferrer" aria-label={t('Xaritada ochish')}><ArrowUpRight size={18}/></a>}</div>
+  </div>
+ </div>;
+}
+function Location(){
+ const {t,site}=useSite(),[id,setId]=useState(site.projects[0]?.id);
+ const hasOffice=Boolean(String(site.settings.office||'').trim());
+ const projects=hasOffice?site.projects.filter(pr=>pr.address||pr.mapUrl):site.projects;
+ const p=projects.find(pr=>pr.id===id)||projects[0];
+ if(!hasOffice&&!p)return null;
+ return <section className="wrap section" id="joylashuv">
+  <Heading label={t('Joylashuv')} title={hasOffice?'Savdo ofisimizga tashrif buyuring':site.content.locationTitle}/>
+  {hasOffice&&<OfficeLocation settings={site.settings}/>}
+  {p&&<div className={hasOffice?'office-project-locations':''}>
+   {hasOffice&&<h3>{t('Loyiha manzillari')}</h3>}
+   <div className="tabs">{projects.map(pr=><button key={pr.id} onClick={()=>setId(pr.id)} className={pr.id===p.id?'active':''}>{pr.name} — {pr.city}</button>)}</div>
+   <div className="location-grid" data-reveal><div><MapPin size={30}/><h3>{p.name} — {p.city}</h3><p>{p.address||'Aniq obyekt manzili savdo bo‘limida aniqlanadi.'}</p><Btn to="section/ariza">{t('Manzilni aniqlash')}</Btn></div><div className="location-visual">{p.mapUrl&&<a className="btn outline" href={p.mapUrl} target="_blank" rel="noreferrer">{t('Xaritada ko‘rish')}</a>}<Building2 size={34}/><strong>{p.city}</strong>{!p.mapUrl&&<span>{t('Manzil tasdiqlangach xarita joylashtiriladi.')}</span>}</div></div>
+  </div>}
+ </section>
+}
 function FAQ(){const {t,site}=useSite();return <section className="section wrap split faq" id="savollar"><div data-reveal><div className="eyebrow">{""+t("Savol va javob")+""}</div><h2>{t(site.content.faqTitle)}</h2><p>{""+t("Takliflar bo‘yicha eng ko‘p so‘raladigan savollar.")+""}</p></div><div className="accordion" data-reveal>{site.faqs.map(f=><details key={f.id}><summary>{t(f.title)}<ChevronDown size={18}/></summary><p>{t(f.text)}</p></details>)}</div></section>}
 // National Uzbek numbers are normalized according to the existing lead API.
 function phoneDigits(raw){
