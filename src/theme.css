@@ -249,3 +249,56 @@ html[data-site-theme="dark"] {color-scheme:dark;background:#0c1915}
 @media(max-width:650px) {
   .public-site:has(.zi-header.has-phone) .project-subnav {top:103px}
 }
+
+/* Dedicated sales office; scoped to the public location section. */
+.public-site .office-location-card{
+  display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:12px;
+  padding:12px;border:1px solid #d8e1d6;border-radius:22px;background:#fffdf8;
+  box-shadow:0 14px 40px #173b2910;overflow:hidden;
+}
+.public-site .office-location-info{
+  padding:clamp(20px,3vw,38px);display:flex;flex-direction:column;align-items:flex-start;gap:19px;
+  min-width:0;border-radius:14px;background:linear-gradient(140deg,#0e4838,#062d25);
+  color:#f6f1e4;
+}
+.office-location-emblem{display:grid;place-items:center;width:54px;height:54px;border-radius:15px;background:#f1d39b1e;border:1px solid #e9c88b6b;color:#f0d19a}
+.public-site .office-location-copy .eyebrow{color:#e6c58b}
+.public-site .office-location-copy h3{font-family:var(--serif);font-size:clamp(1.65rem,2.6vw,2.55rem);color:#fff9e9;line-height:1.18;margin:6px 0 0}
+.public-site .office-address-row{display:flex;gap:12px;align-items:center;width:100%;padding:13px 0;border-top:1px solid #ffffff24;color:#f3efe2;min-width:0}
+.office-address-row>svg{color:#e4c58c;flex:none}
+.office-address-row>div{display:grid;gap:5px;min-width:0}
+.office-address-row span{color:#bdcfc3;font-size:.75rem;font-weight:600}
+.office-address-row strong{color:#fff9e9;line-height:1.4;font-size:1rem;overflow-wrap:anywhere}
+.office-phone:hover strong{color:#f5d9a4}
+.public-site .office-map-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:auto;width:100%}
+.public-site .office-map-actions .btn{min-height:45px;display:inline-flex;gap:8px;align-items:center;justify-content:center;font-size:.83rem;padding:10px 14px}
+.public-site .office-map-actions .office-direction{background:linear-gradient(115deg,#f1d69d,#dcb778);color:#173a2b;border:1px solid #f2dba7}
+.public-site .office-map-actions .office-map-link{color:#f1e6cd;border-color:#e4c58c77;background:#ffffff0d}
+.public-site .office-map-actions .office-map-link:hover{background:#ffffff1a}
+.office-map-frame{position:relative;display:flex;flex-direction:column;min-height:386px;min-width:0;overflow:hidden;border-radius:14px;border:1px solid #d7e1d6;background:#e4ece4}
+.office-map-frame iframe{display:block;width:100%;flex:1;min-height:320px;border:0;background:#e4ece4}
+.office-map-empty{display:grid;align-content:center;justify-items:center;gap:10px;flex:1;padding:22px;color:#214b3d;text-align:center}
+.office-map-label{display:flex;align-items:center;gap:11px;padding:13px 16px;border-top:1px solid #d7e1d6;background:#fffdf8;color:#244d3d;min-width:0}
+.office-map-label-icon{display:grid;place-items:center;width:37px;height:37px;flex:none;border-radius:11px;background:#e7efe5;color:#0d5841}
+.office-map-label>div{display:grid;gap:4px;min-width:0;flex:1}
+.office-map-label strong{font-size:.86rem;font-weight:700}
+.office-map-label small{font-size:.75rem;color:#62786c;overflow-wrap:anywhere}
+.office-map-label>a{display:grid;place-items:center;width:36px;height:36px;border:1px solid #dce5da;border-radius:10px;flex:none;color:#124e3e}
+.office-project-locations{margin-top:28px}
+.office-project-locations>h3{margin-bottom:12px}
+.public-site[data-theme="dark"] .office-location-card{background:#152720;border-color:#355043;box-shadow:0 14px 40px #0004}
+.public-site[data-theme="dark"] .office-map-frame{border-color:#355043}
+.public-site[data-theme="dark"] .office-map-label{background:#1a3027;border-color:#355043;color:#ecf0e3}
+.public-site[data-theme="dark"] .office-map-label small{color:#b9cbbd}
+.public-site[data-theme="dark"] .office-map-label-icon{background:#294b39;color:#e5cd9b}
+.public-site[data-theme="dark"] .office-map-label>a{color:#e5cd9b;border-color:#405d49}
+@media(max-width:850px){
+ .public-site .office-location-card{grid-template-columns:1fr;gap:9px;padding:9px}
+ .office-map-frame{min-height:330px}.office-map-frame iframe{min-height:270px}
+}
+@media(max-width:480px){
+ .public-site .office-location-info{padding:20px;gap:13px}
+ .public-site .office-map-actions{display:grid;grid-template-columns:1fr}
+ .office-map-frame{min-height:300px}.office-map-frame iframe{min-height:240px}
+ .office-map-label{padding:10px}
+}
